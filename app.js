@@ -88,7 +88,7 @@
       await ensureSubscription();
       $('pairStep1').classList.add('hidden');
       $('pairStep2').classList.remove('hidden');
-      $('pcAddr').value = localStorage.getItem('pcAddr') || '';
+      $('pcAddr').value = localStorage.getItem('pcAddr') || '192.168.1.';
     } catch (e) {
       showErr(e.message || String(e));
     } finally { btn.disabled = false; }
@@ -96,7 +96,7 @@
 
   function sendToPc() {
     showErr('');
-    const addr = $('pcAddr').value.trim().replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
+    const addr = $('pcAddr').value.trim().replace(/[,\s]+/g, '.').replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
     const pin = $('pcPin').value.trim();
     if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(addr)) return showErr('Địa chỉ PC chưa đúng, dạng 192.168.1.10.');
     if (!/^\d{4}$/.test(pin)) return showErr('PIN gồm 4 chữ số.');
@@ -178,6 +178,11 @@
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
   $('btnPair').onclick = startPair;
   $('btnSend').onclick = sendToPc;
+  // Bàn phím số tiếng Việt trên iPhone chỉ có dấu phẩy: tự đổi thành dấu chấm.
+  $('pcAddr').addEventListener('input', e => {
+    const el = e.target, v = el.value.replace(/,/g, '.').replace(/[^\d.]/g, '');
+    if (v !== el.value) { const p = el.selectionStart; el.value = v; el.setSelectionRange(p, p); }
+  });
   $('btnCopyData').onclick = () => copyPairData().catch(e => showErr(e.message || String(e)));
   $('btnRepair').onclick = () => { sheet.close(); localStorage.removeItem('pairedAt'); $('pairCard').classList.remove('hidden'); startPair(); };
   $('btnLocalTest').onclick = async () => {

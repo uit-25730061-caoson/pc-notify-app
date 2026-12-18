@@ -1,5 +1,5 @@
 ﻿importScripts('db.js');
-const CACHE = 'pcnotify-v2';
+const CACHE = 'pcnotify-v3';
 const SHELL = ['./', 'index.html', 'app.js', 'db.js', 'config.js', 'style.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 
 self.addEventListener('install', e => {

@@ -45,7 +45,8 @@
     </div>
     <div id="pairStep2" class="hidden">
       <p class="muted">Bước 2: trên PC gõ <code class="inline">pcwatch pair</code>, rồi nhập địa chỉ và PIN hiện ra. iPhone và PC phải cùng Wi-Fi.</p>
-      <label class="field"><span>Địa chỉ PC</span><input id="pcAddr" inputmode="decimal" autocomplete="off" placeholder="192.168.1.10"></label>
+      <label class="field"><span>Địa chỉ PC</span><input id="pcAddr" inputmode="decimal" autocomplete="off" placeholder="192.168.1.10" enterkeyhint="next"></label>
+      <p class="muted small hint">Gõ dấu phẩy cũng được, app tự đổi thành dấu chấm.</p>
       <label class="field"><span>PIN</span><input id="pcPin" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="4 số"></label>
       <button id="btnSend" class="primary">Ghép với PC</button>
       <details class="alt">

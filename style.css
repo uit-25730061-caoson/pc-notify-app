@@ -94,3 +94,5 @@ code.inline { background: var(--bg); padding: 1px 6px; border-radius: 6px; color
 .cheat div { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
 .cheat div:last-child { border-bottom: 0; }
 .cheat span { font-size: 13px; color: var(--muted); }
+
+.hint { margin: 6px 4px 0; }
