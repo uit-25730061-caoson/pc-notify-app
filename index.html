@@ -39,12 +39,21 @@
   <!-- Đã cài nhưng chưa ghép -->
   <section id="pairCard" class="card hidden">
     <h2>Ghép với PC</h2>
-    <p class="muted">Bật thông báo, sau đó gõ mã ghép cặp vào terminal trên PC.</p>
-    <button id="btnPair" class="primary">Bật thông báo &amp; tạo mã</button>
-    <div id="pairCode" class="hidden">
-      <p class="muted small">Gõ lệnh này trên PC (mã hết hạn sau 15 phút):</p>
-      <div class="code-row"><code id="pairCmd"></code><button id="btnCopy" class="ghost small-btn">Copy</button></div>
-      <p class="muted small" id="pairWait">Đang chờ PC xác nhận…</p>
+    <div id="pairStep1">
+      <p class="muted">Bước 1: cho phép app gửi thông báo.</p>
+      <button id="btnPair" class="primary">Bật thông báo</button>
+    </div>
+    <div id="pairStep2" class="hidden">
+      <p class="muted">Bước 2: trên PC gõ <code class="inline">pcwatch pair</code>, rồi nhập địa chỉ và PIN hiện ra. iPhone và PC phải cùng Wi-Fi.</p>
+      <label class="field"><span>Địa chỉ PC</span><input id="pcAddr" inputmode="decimal" autocomplete="off" placeholder="192.168.1.10"></label>
+      <label class="field"><span>PIN</span><input id="pcPin" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="4 số"></label>
+      <button id="btnSend" class="primary">Ghép với PC</button>
+      <details class="alt">
+        <summary>Khác mạng Wi-Fi hoặc không ghép được?</summary>
+        <p class="muted small">Copy dữ liệu bên dưới, gửi lên PC (Zalo, Messenger, email…), copy nó trên PC rồi gõ <code class="inline">pcwatch pair-paste</code>.</p>
+        <button id="btnCopyData" class="ghost wide">Copy dữ liệu ghép cặp</button>
+        <textarea id="pairData" class="hidden" readonly rows="4"></textarea>
+      </details>
     </div>
     <p id="pairErr" class="err hidden"></p>
   </section>

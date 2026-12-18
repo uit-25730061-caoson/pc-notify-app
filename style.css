@@ -47,6 +47,14 @@ button { font: inherit; cursor: pointer; }
 .code-row { display: flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 6px 0; }
 .code-row code { flex: 1; font-size: 15px; color: #fff; word-break: break-all; }
 .err { color: var(--fail); font-size: 14px; margin: 10px 0 0; }
+code.inline { background: var(--bg); padding: 1px 6px; border-radius: 6px; color: #fff; }
+.field { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 12px; padding: 4px 12px; margin-top: 10px; }
+.field span { width: 84px; flex: none; color: var(--muted); font-size: 15px; }
+.field input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text); font: 17px ui-monospace, "SF Mono", Menlo, monospace; padding: 10px 0; outline: none; }
+.alt { margin-top: 14px; }
+.alt summary { color: var(--accent); font-size: 14px; cursor: pointer; }
+.wide { width: 100%; padding: 12px; margin-top: 6px; }
+#pairData { width: 100%; margin-top: 8px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; font: 11px ui-monospace, monospace; padding: 8px; }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
 .stat { background: var(--card); border-radius: 14px; padding: 12px; border: 1px solid var(--line); }

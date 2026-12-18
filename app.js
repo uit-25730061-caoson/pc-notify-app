@@ -67,48 +67,54 @@
   }
 
   // ---------- ghép cặp ----------
-  function newCode() {
-    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-    const r = crypto.getRandomValues(new Uint8Array(12));
-    const c = Array.from(r, x => A[x % A.length]).join('');
-    return `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}`;
-  }
-  async function pairSecrets(code) {
-    const norm = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pcnotify:' + norm)));
-    const topic = 'pcn-' + Array.from(h.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('');
-    const key = await crypto.subtle.importKey('raw', h.slice(16, 32), 'AES-GCM', false, ['encrypt']);
-    return { topic, key };
+  // Dữ liệu gửi cho PC: "PCN1:" + base64url(JSON {name, subscription})
+  let pairData = '';
+  const toB64url = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const showErr = msg => { const e = $('pairErr'); e.textContent = msg; e.classList.toggle('hidden', !msg); };
+
+  async function ensureSubscription() {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('Anh chưa cho phép thông báo. Vào Cài đặt > Thông báo > PcNotify để bật.');
+    reg = reg || await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64url(window.PCNOTIFY_VAPID) });
+    pairData = 'PCN1:' + toB64url(JSON.stringify({ name: 'iPhone 15 Pro Max', subscription: sub.toJSON() }));
   }
 
   async function startPair() {
-    const btn = $('btnPair'), err = $('pairErr');
-    err.classList.add('hidden'); btn.disabled = true;
+    const btn = $('btnPair');
+    showErr(''); btn.disabled = true;
     try {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') throw new Error('Anh chưa cho phép thông báo. Vào Cài đặt > Thông báo > PcNotify để bật.');
-      reg = reg || await navigator.serviceWorker.ready;
-      let sub = await reg.pushManager.getSubscription();
-      if (sub) await sub.unsubscribe();
-      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64url(window.PCNOTIFY_VAPID) });
-
-      const code = newCode();
-      const { topic, key } = await pairSecrets(code);
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const payload = new TextEncoder().encode(JSON.stringify({ name: 'iPhone 15 Pro Max', subscription: sub.toJSON() }));
-      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload);
-      const packed = new Uint8Array(12 + ct.byteLength); packed.set(iv); packed.set(new Uint8Array(ct), 12);
-      const r = await fetch(`${window.PCNOTIFY_RELAY}/${topic}`, { method: 'POST', body: toB64(packed) });
-      if (!r.ok) throw new Error('Không gửi được mã lên máy chủ ghép cặp (' + r.status + ').');
-
-      localStorage.removeItem('pairedAt');
-      localStorage.setItem('pendingPair', String(Date.now()));
-      $('pairCmd').textContent = `pcwatch pair ${code}`;
-      $('pairCode').classList.remove('hidden');
-      btn.textContent = 'Tạo mã mới';
+      await ensureSubscription();
+      $('pairStep1').classList.add('hidden');
+      $('pairStep2').classList.remove('hidden');
+      $('pcAddr').value = localStorage.getItem('pcAddr') || '';
     } catch (e) {
-      err.textContent = e.message || String(e); err.classList.remove('hidden');
+      showErr(e.message || String(e));
     } finally { btn.disabled = false; }
+  }
+
+  function sendToPc() {
+    showErr('');
+    const addr = $('pcAddr').value.trim().replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
+    const pin = $('pcPin').value.trim();
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(addr)) return showErr('Địa chỉ PC chưa đúng, dạng 192.168.1.10.');
+    if (!/^\d{4}$/.test(pin)) return showErr('PIN gồm 4 chữ số.');
+    if (!pairData) return showErr('Chưa bật thông báo, bấm lại bước 1.');
+    localStorage.setItem('pcAddr', addr);
+    localStorage.setItem('pendingPair', String(Date.now()));
+    // Mở trang trên PC (http trong mạng LAN). PC nhận dữ liệu và gửi thông báo xác nhận.
+    window.location.href = `http://${addr}:47800/pair?pin=${pin}&d=${pairData.slice(5)}`;
+  }
+
+  async function copyPairData() {
+    showErr('');
+    if (!pairData) await ensureSubscription();
+    localStorage.setItem('pendingPair', String(Date.now()));
+    const ta = $('pairData');
+    ta.value = pairData; ta.classList.remove('hidden');
+    try { await navigator.clipboard.writeText(pairData); $('btnCopyData').textContent = 'Đã copy ✓'; }
+    catch { ta.focus(); ta.select(); $('btnCopyData').textContent = 'Chọn và copy đoạn bên dưới'; }
   }
 
   // ---------- danh sách ----------
@@ -130,7 +136,7 @@
     // Lần đầu nhận tin sau khi tạo mã => coi như đã ghép.
     if (events.length && localStorage.getItem('pendingPair') && events[0].ts >= +localStorage.getItem('pendingPair') - 60000) {
       localStorage.setItem('pairedAt', String(Date.now())); localStorage.removeItem('pendingPair');
-      $('pairCode').classList.add('hidden'); refreshStatus();
+      refreshStatus();
     }
     const today = new Date().toDateString();
     const td = events.filter(e => new Date(e.ts).toDateString() === today && e.kind !== 'system');
@@ -171,10 +177,9 @@
   $('btnClose').onclick = () => sheet.close();
   sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
   $('btnPair').onclick = startPair;
+  $('btnSend').onclick = sendToPc;
+  $('btnCopyData').onclick = () => copyPairData().catch(e => showErr(e.message || String(e)));
   $('btnRepair').onclick = () => { sheet.close(); localStorage.removeItem('pairedAt'); $('pairCard').classList.remove('hidden'); startPair(); };
-  $('btnCopy').onclick = async () => {
-    try { await navigator.clipboard.writeText($('pairCmd').textContent); $('btnCopy').textContent = 'Đã copy'; } catch {}
-  };
   $('btnLocalTest').onclick = async () => {
     if (Notification.permission !== 'granted') await Notification.requestPermission();
     reg = reg || await navigator.serviceWorker.ready;
