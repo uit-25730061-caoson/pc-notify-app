@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PcNotify">
+<meta name="theme-color" content="#0b0d12">
+<title>PcNotify</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>PcNotify</h1>
+    <p id="status" class="status"><span class="dot"></span><span id="statusText">Đang kiểm tra…</span></p>
+  </div>
+  <button id="btnSettings" class="icon-btn" aria-label="Cài đặt">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- Mở bằng Safari: hướng dẫn cài -->
+  <section id="installCard" class="card hidden">
+    <h2>Cài app vào màn hình chính</h2>
+    <p class="muted">iPhone chỉ cho web app nhận thông báo khi đã được cài.</p>
+    <ol class="steps">
+      <li>Bấm nút <b>Chia sẻ</b> <span class="kbd">⬆︎</span> ở thanh dưới Safari</li>
+      <li>Chọn <b>Thêm vào Màn hình chính</b></li>
+      <li>Mở <b>PcNotify</b> từ màn hình chính</li>
+    </ol>
+  </section>
+
+  <!-- Đã cài nhưng chưa ghép -->
+  <section id="pairCard" class="card hidden">
+    <h2>Ghép với PC</h2>
+    <p class="muted">Bật thông báo, sau đó gõ mã ghép cặp vào terminal trên PC.</p>
+    <button id="btnPair" class="primary">Bật thông báo &amp; tạo mã</button>
+    <div id="pairCode" class="hidden">
+      <p class="muted small">Gõ lệnh này trên PC (mã hết hạn sau 15 phút):</p>
+      <div class="code-row"><code id="pairCmd"></code><button id="btnCopy" class="ghost small-btn">Copy</button></div>
+      <p class="muted small" id="pairWait">Đang chờ PC xác nhận…</p>
+    </div>
+    <p id="pairErr" class="err hidden"></p>
+  </section>
+
+  <section id="stats" class="stats">
+    <div class="stat"><span id="stDone">0</span><label>Xong hôm nay</label></div>
+    <div class="stat"><span id="stFail">0</span><label>Lỗi hôm nay</label></div>
+    <div class="stat"><span id="stLast">–</span><label>Lần cuối</label></div>
+  </section>
+
+  <nav id="filters" class="chips" aria-label="Lọc"></nav>
+
+  <section id="list" class="list"></section>
+  <div id="empty" class="empty hidden">
+    <div class="empty-ico">🖥️</div>
+    <p>Chưa có thông báo nào.</p>
+    <p class="muted small">Trên PC thử: <code>pcwatch test</code></p>
+  </div>
+</main>
+
+<dialog id="settings" class="sheet">
+  <div class="sheet-head"><h2>Cài đặt</h2><button id="btnClose" class="ghost small-btn">Xong</button></div>
+  <div class="group">
+    <button id="btnRepair" class="row">Ghép lại với PC</button>
+    <button id="btnLocalTest" class="row">Thử thông báo trên máy này</button>
+    <button id="btnClear" class="row danger">Xóa lịch sử</button>
+  </div>
+  <h3>Lệnh trên PC</h3>
+  <div class="group cheat">
+    <div><code>notify python train.py</code><span>chạy lệnh, xong thì báo</span></div>
+    <div><code>pcwatch gpu</code><span>báo khi train xong (GPU rảnh)</span></div>
+    <div><code>pcwatch agy</code><span>báo khi Antigravity xong</span></div>
+    <div><code>pcwatch app Codex</code><span>báo khi app bất kỳ hết bận</span></div>
+    <div><code>pcwatch test</code><span>gửi thử</span></div>
+  </div>
+  <p class="muted small center" id="ver">PcNotify v1</p>
+</dialog>
+
+<script src="config.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
